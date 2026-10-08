@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#efeee7"><title>Selasar — Seni. Tanpa batas.</title>
+  <meta name="description" content="Temukan seni, ruang, dan perspektif baru. Eksplorasi digital Selasar Sunaryo Art Space, Bandung.">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css"><script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Lewati ke konten</a><div class="scroll-progress" aria-hidden="true"></div>
+<header class="nav">
+  <a class="brand" href="#" aria-label="Selasar Sunaryo beranda"><span class="brand-symbol" aria-hidden="true">s<span>s</span></span><span>selasar sunaryo<small>ART SPACE · BANDUNG</small></span></a>
+  <nav aria-label="Navigasi utama"><a href="#discover">Eksplorasi</a><a href="#space">Tentang Selasar</a><a href="#visit">Kunjungan</a></nav>
+  <a class="nav-cta" href="#visit">Temui seni <span>↗</span></a><button class="menu-toggle" aria-label="Buka menu" aria-expanded="false">☰</button>
+</header>
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-top"><span><i class="dot"></i> RUANG SENI. RUANG BERTEMU.</span><span>BANDUNG, ID &nbsp; <span id="local-time"></span></span></div>
+    <div class="hero-copy"><h1 id="hero-title">Seni.<br>Tanpa<br><span class="serif">batas.</span><span class="title-star" aria-hidden="true">✳</span></h1><p>Sebuah ruang untuk merasa,<br>bertanya, dan melihat dengan cara baru.</p><a class="pill dark" href="#discover">Masuk ke dalam cerita <span>↘</span></a></div>
+    <div class="art-stage" id="art-stage" role="img" aria-label="Patung digital abstrak iridescent yang bergerak. Geser untuk memutar."><div class="art-glow"></div><div class="sculpture-fallback" aria-hidden="true"></div><canvas id="art-canvas" aria-hidden="true"></canvas><span class="art-index">FIG. 01 / INFINITE FORMS</span><span class="orbit-word">A DIFFERENT POINT OF VIEW</span></div>
+    <div class="art-controls"><span class="drag-hint">↔ &nbsp; Geser. Ubah perspektif.</span><div class="swatches" aria-label="Warna patung"><button class="swatch active" data-mood="0" aria-label="Warna opal" aria-pressed="true"></button><button class="swatch" data-mood="1" aria-label="Warna violet" aria-pressed="false"></button><button class="swatch" data-mood="2" aria-label="Warna lime" aria-pressed="false"></button></div><button id="motion-toggle" class="motion" aria-label="Jeda animasi" aria-pressed="false">Ⅱ</button></div>
+    <div class="hero-bottom"><span>SENI KONTEMPORER & KEBUDAYAAN<br><b>Terbuka untuk perspektifmu.</b></span><a href="#discover">SCROLL TO EXPLORE <span>↓</span></a><span class="hero-edition">EST. 1998<br>ALWAYS EVOLVING.</span></div>
+  </section>
+  <div class="marquee" aria-hidden="true"><div>SENI UNTUK SEMUA <span>✳</span> IDE TANPA BATAS <span>✳</span> RUANG UNTUK BERTEMU <span>✳</span> SENI UNTUK SEMUA <span>✳</span> IDE TANPA BATAS <span>✳</span> RUANG UNTUK BERTEMU <span>✳</span></div></div>
+  <section class="discover section-pad" id="discover">
+    <div class="section-top reveal"><span class="eyebrow">01 — TEMUKAN CERITANYA</span><span class="source-indicator" id="data-status" role="status">Memuat dari Selasar Sunaryo…</span></div>
+    <div class="section-heading reveal"><h2>Berjumpa dengan<br><span class="serif">perspektif baru.</span></h2><p>Dari kanvas ke percakapan.<br>Jelajahi pameran dan program Selasar.</p></div>
+    <div class="filter-bar"><div class="tabs" role="group" aria-label="Filter jenis kegiatan"><button data-filter="all" class="selected" aria-pressed="true">Semua <span>02</span></button><button data-filter="exhibition" aria-pressed="false">Pameran</button><button data-filter="program" aria-pressed="false">Program</button></div><a class="text-link" href="https://selasarsunaryo.org/pamerans" target="_blank" rel="noopener">Arsip resmi <span>↗</span></a></div>
+    <div class="event-grid" id="event-grid" aria-live="polite"></div>
+  </section>
+  <section class="space" id="space">
+    <div class="space-photo"><img src="assets/hero.jpg" alt="Arsitektur Selasar Sunaryo Art Space di antara pepohonan Bandung" loading="lazy"><span class="photo-label">6°51′ S &nbsp; 107°37′ E<br>BUKIT PAKAR TIMUR, BANDUNG</span><div class="photo-stamp">SLOW DOWN.<br>LOOK CLOSER.</div></div>
+    <div class="space-copy reveal"><span class="eyebrow">02 — LEBIH DARI SEBUAH GALERI</span><h2>Ada ruang<br>untuk <span class="serif">kamu.</span></h2><p>Di perbukitan Bandung, seni bertemu alam dan percakapan. Selasar Sunaryo Art Space adalah ruang nirlaba yang tumbuh dari visi Sunaryo sejak 1998.</p><p>Pameran, diskusi, dan program publik menjadi undangan untuk mendekat pada seni kontemporer Indonesia—dengan caramu sendiri.</p><a class="text-link" href="https://selasarsunaryo.org/about/history" target="_blank" rel="noopener">Kenali cerita Selasar <span>↗</span></a><div class="space-foot"><span>SEJAK<br><b>1998</b></span><span>SENI × ALAM × MANUSIA<br><span class="space-asterisk" aria-hidden="true">✳</span></span></div></div>
+  </section>
+  <section class="places section-pad">
+    <div class="section-top reveal"><span class="eyebrow">03 — TINGGAL SEDIKIT LEBIH LAMA</span><span class="eyebrow">TAKE YOUR TIME.</span></div>
+    <div class="section-heading reveal"><h2>Bukan sekadar<br><span class="serif">singgah.</span></h2><p>Setelah seni, ada cerita lain.<br>Pilih sudut yang terasa seperti kamu.</p></div>
+    <div class="place-grid">
+      <a class="place-card" href="https://selasarsunaryo.org/facilities/kopi-selasar" target="_blank" rel="noopener"><div class="place-image"><img src="assets/kopi.jpg" alt="Kopi Selasar di perbukitan Bandung" loading="lazy"><span class="round-arrow">↗</span></div><div class="place-meta"><span>01 / JEDA</span><h3>Kopi Selasar</h3><p>Kopi, udara perbukitan, dan obrolan yang tidak perlu buru-buru.</p></div></a>
+      <a class="place-card" href="https://selasarsunaryo.org/facilities/library" target="_blank" rel="noopener"><div class="place-image"><img src="assets/library.jpg" alt="Perpustakaan dan koleksi buku seni Selasar" loading="lazy"><span class="round-arrow">↗</span></div><div class="place-meta"><span>02 / TELUSURI</span><h3>Perpustakaan</h3><p>Menelusuri seni melalui buku, katalog, jurnal, dan arsip.</p></div></a>
+      <a class="place-card" href="https://selasarsunaryo.org/facilities/shop" target="_blank" rel="noopener"><div class="place-image"><img src="assets/shop.jpg" alt="Toko seni dan desain Selasar Sunaryo" loading="lazy"><span class="round-arrow">↗</span></div><div class="place-meta"><span>03 / BAWA PULANG</span><h3>Selasar Shop</h3><p>Sepotong inspirasi, dalam karya, buku, dan benda pilihan.</p></div></a>
+    </div>
+  </section>
+  <section class="play-section"><div class="play-orb" aria-hidden="true"></div><div class="reveal"><span class="eyebrow">INTERLUDE / DIGITAL PLAYGROUND</span><h2>Rasa ingin tahu?<br><span class="serif">Mainkan.</span></h2><p>Bentuk, gerak, dan kemungkinan.<br>Masuki studi interaktif 3D bersama Spline.</p><button class="pill dark" id="open-spline">Buka ruang bermain <span>↗</span></button><small>Eksperimen digital untuk konsep website ini.</small></div><span class="play-number" aria-hidden="true">∞</span></section>
+  <section class="visit section-pad" id="visit"><div class="visit-intro reveal"><span class="eyebrow">04 — SAMPAI JUMPA DI SELASAR</span><h2>Offline feels<br><span class="serif">different.</span></h2><p>Tutup tab sejenak. Buka perspektif baru.<br>Rencanakan harimu di Selasar.</p><a class="pill lime" href="https://selasarsunaryo.org/visit/plan" target="_blank" rel="noopener">Rencanakan kunjungan <span>↗</span></a></div><div class="visit-details"><div><span class="eyebrow">TEMUKAN KAMI</span><p>Jl. Bukit Pakar Timur No. 100<br>Bandung, Jawa Barat 40198<br>Indonesia</p><a class="text-link" href="https://www.google.com/maps/search/?api=1&query=Selasar+Sunaryo+Art+Space+Bandung" target="_blank" rel="noopener">Petunjuk arah <span>↗</span></a></div><div><span class="eyebrow">RUANG PAMER & PERPUSTAKAAN</span><p>Selasa–Minggu <span>10.00–17.00</span></p><small>Tutup pada hari libur nasional. Tiket diperlukan untuk ruang pamer.</small></div><div><span class="eyebrow">KOPI SELASAR</span><p>Setiap hari <span>10.00–18.00</span></p><a class="text-link" href="https://selasarsunaryo.org/visit" target="_blank" rel="noopener">Cek informasi kunjungan terbaru <span>↗</span></a></div></div></section>
+</main>
+<footer><div class="footer-top"><a class="brand" href="#"><span class="brand-symbol">s<span>s</span></span><span>selasar sunaryo<small>ART SPACE · BANDUNG</small></span></a><a href="mailto:selasarsunaryo@gmail.com">Say hello ↗<br><small>selasarsunaryo@gmail.com</small></a><a href="#" class="back-top">Kembali ke atas ↑</a></div><div class="footer-word" aria-hidden="true">selasar<span>✳</span></div><div class="footer-bottom"><span>Konsep desain independen · Bukan situs resmi</span><span>Konten & foto: <a href="https://selasarsunaryo.org" target="_blank" rel="noopener">Selasar Sunaryo Art Space ↗</a></span><span>MADE FOR THE CURIOUS.</span></div></footer>
+<dialog id="event-dialog"><button class="dialog-close" aria-label="Tutup detail">×</button><img id="detail-image" alt=""><div class="dialog-body"><span id="detail-type" class="eyebrow"></span><h2 id="detail-title"></h2><p id="detail-date"></p><p id="detail-desc"></p><a id="detail-link" class="pill dark" target="_blank" rel="noopener">Lihat di situs resmi <span>↗</span></a></div></dialog>
+<dialog id="spline-dialog"><button class="dialog-close" aria-label="Tutup ruang bermain">×</button><div class="spline-heading"><span class="eyebrow">SPLINE / INTERACTIVE STUDY</span><h2>A little play.</h2><p>Gerakkan pointer atau sentuh objek. Demo interaktif Spline, bukan karya koleksi Selasar.</p></div><div class="spline-stage"><canvas id="spline-canvas"></canvas><p id="spline-status" role="status">Menyiapkan ruang 3D…</p></div><a class="spline-credit" href="https://spline.design" target="_blank" rel="noopener">3D demo by Spline ↗</a></dialog>
+</body></html>
