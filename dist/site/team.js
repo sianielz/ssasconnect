@@ -1,0 +1,9 @@
+// Team listing as published on selasarsunaryo.org/about/team (roles in Indonesian, as published).
+export const TEAM = [
+  { dept: 'directors', people: [['Arin Dwihartanto Sunaryo', 'Direktur Utama'], ['Bambang Sugiharto', 'Dewan Pertimbangan Kurator'], ['Agung Hujatnikajennong', 'Dewan Pertimbangan Kurator']] },
+  { dept: 'curatorial', people: [['Heru Hikayat', 'Kurator Pamengku'], ['Puja Anindita', 'Asisten Kurator'], ['Diah Handayani', 'Arsiparis'], ['M. Faisal', 'Pustakawan']] },
+  { dept: 'production', people: [['Ardo Ardhana', 'Kepala Produksi Kegiatan & Program'], ['Adytria Nagara', 'Manajer Program'], ['Ravil Ferial', 'Staf Produksi Pameran'], ['M. Faisal', 'Staf Produksi Non-Pameran']] },
+  { dept: 'finance', people: [['Risa Rahayu', 'Kepala Keuangan'], ['Rita', 'Manajer Keuangan']] },
+  { dept: 'development', label: { id: 'PENGEMBANGAN, PEMASARAN & KOMUNIKASI', en: 'DEVELOPMENT, MARKETING & COMMUNICATIONS' }, people: [['Syagini Ratna Wulan', 'Kepala Pengembangan, Pemasaran & Komunikasi'], ['Wulandari Lestari', 'Manajer Relasi & Program Patron'], ['Kartika Larasati', 'Manajer Kemitraan'], ['Ganissa Aghara', 'Manajer Komunikasi & Pemasaran'], ['Dheya Shafira', 'Staf Media Sosial'], ['Shidqi Nur Qolbi', 'Koordinator Desain'], ['Yoga Septi Irawan', 'Koordinator Dokumentasi']] },
+  { dept: 'operations', people: [['Shinta Carolina', 'Kepala Operasional, SDM, & Administrasi'], ['Anisya Nurjanah', 'Staf Kesekretariatan'], ['Nisa Nurjanah', 'Koordinator Ruang Pamer & Resepsionis'], ['Mira Amelia', 'Staf Ruang Pamer & Resepsionis'], ['Cecep Hadiat', 'Logistik Koordinator Sarana Prasarana'], ['Ade Sutisna', 'Staf Sarana Prasarana'], ['Ismail', 'Staf Sarana Prasarana'], ['Yadi Aries', 'Staf Sarana Prasarana'], ['Taryana (Asep)', 'Staf Sarana Prasarana'], ['Suherman', 'Koordinator Keamanan'], ['Cucu Suanda', 'Keamanan'], ['Yusuf Ashari', 'Keamanan'], ['Fuad', 'Keamanan'], ['Taryana (Eko)', 'Keamanan'], ['Asep Suhendar', 'Keamanan']] },
+];

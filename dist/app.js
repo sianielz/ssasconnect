@@ -40,15 +40,15 @@ const env=document.createElement('canvas');env.width=1024;env.height=512;const c
 scene.add(new THREE.HemisphereLight(0xf8f5ff,0x809179,2));const light=new THREE.DirectionalLight(0xffffff,4);light.position.set(-3,5,4);scene.add(light);const fill=new THREE.PointLight(0xc6acf5,35);fill.position.set(3,-1,2);scene.add(fill);
 const group=new THREE.Group();scene.add(group);const points=[];for(let i=0;i<160;i++){const t=i/160*Math.PI*2;const r=1.48+.35*Math.cos(3*t);points.push(new THREE.Vector3(r*Math.cos(2*t),r*Math.sin(2*t),.53*Math.sin(3*t)));}
 const curve=new THREE.CatmullRomCurve3(points,true,'catmullrom',.5);const geometry=new THREE.TubeGeometry(curve,400,.32,24,true);
-const material=new THREE.MeshPhysicalMaterial({color:0xd6ddd0,metalness:.86,roughness:.22,iridescence:1,iridescenceIOR:1.5,iridescenceThicknessRange:[110,390],clearcoat:1,clearcoatRoughness:.16,envMapIntensity:1.7});
+const material=new THREE.MeshPhysicalMaterial({color:0xff9dd9,metalness:.78,roughness:.18,iridescence:1,iridescenceIOR:1.5,iridescenceThicknessRange:[110,390],clearcoat:1,clearcoatRoughness:.12,envMapIntensity:1.7});
 const sculpture=new THREE.Mesh(geometry,material);sculpture.rotation.set(.55,.15,-.5);sculpture.scale.set(1,1.13,1);group.add(sculpture);
 const dustGeometry=new THREE.BufferGeometry(),positions=new Float32Array(50*3);for(let i=0;i<positions.length;i++)positions[i]=(Math.random()-.5)*7;dustGeometry.setAttribute('position',new THREE.BufferAttribute(positions,3));const dust=new THREE.Points(dustGeometry,new THREE.PointsMaterial({color:0x767b70,size:.012,transparent:true,opacity:.38}));scene.add(dust);
 let yaw=0,pitch=0,dragging=false,lastX=0,lastY=0,visible=true,last=0,elapsed=0;
 new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;}).observe(stage);
 const resize=()=>{const {width,height}=stage.getBoundingClientRect();renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();};new ResizeObserver(resize).observe(stage);resize();
 stage.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;stage.setPointerCapture(e.pointerId);});stage.addEventListener('pointermove',e=>{if(dragging){yaw+=(e.clientX-lastX)*.009;pitch+=(e.clientY-lastY)*.006;lastX=e.clientX;lastY=e.clientY;}else{const r=stage.getBoundingClientRect();pitch=(e.clientY-r.top-r.height/2)*.0003;}});['pointerup','pointercancel','lostpointercapture'].forEach(name=>stage.addEventListener(name,()=>dragging=false));
-document.querySelectorAll('[data-mood]').forEach(button=>button.onclick=()=>{const idx=Number(button.dataset.mood);material.color.setHex([0xd6ddd0,0xb0a0e5,0xd4f568][idx]);material.iridescence=[1,.8,.45][idx];document.querySelectorAll('[data-mood]').forEach(b=>{b.classList.toggle('active',b===button);b.setAttribute('aria-pressed',b===button);});});
-function animate(time){requestAnimationFrame(animate);const dt=Math.min((time-last)/1000,.05);last=time;if(!visible||document.hidden)return;if(!paused){elapsed+=dt;if(!dragging)yaw+=dt*.10;}group.rotation.y+=(yaw-group.rotation.y)*.06;group.rotation.x+=(pitch-group.rotation.x)*.06;group.position.y=Math.sin(elapsed*.65)*.10;dust.rotation.y=elapsed*.015;renderer.render(scene,camera);}requestAnimationFrame(animate);stage.classList.add('loaded');
+document.querySelectorAll('[data-mood]').forEach(button=>button.onclick=()=>{const idx=Number(button.dataset.mood);material.color.setHex([0xff9dd9,0xa16bf5,0xdcfa6a][idx]);material.iridescence=[1,.8,.45][idx];document.querySelectorAll('[data-mood]').forEach(b=>{const selected=b.dataset.mood===button.dataset.mood;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',selected);});});
+function animate(time){requestAnimationFrame(animate);const dt=Math.min((time-last)/1000,.05);last=time;if(!visible||document.hidden)return;const speed=Number($('#art-speed')?.value ?? 1);if(!paused){elapsed+=dt*speed;if(!dragging)yaw+=dt*.14*speed;}group.rotation.y+=(yaw-group.rotation.y)*.06;group.rotation.x+=(pitch-group.rotation.x)*.06;group.position.y=Math.sin(elapsed*.65)*.10;dust.rotation.y=elapsed*.015;renderer.render(scene,camera);}requestAnimationFrame(animate);stage.classList.add('loaded');
 canvas.addEventListener('webglcontextlost',()=>{stage.classList.remove('loaded');$('.drag-hint').textContent='Studi bentuk / tampilan statis';});
 }catch(error){console.warn('3D fallback enabled:',error);$('.drag-hint').textContent='Studi bentuk / tampilan statis';document.querySelectorAll('[data-mood]').forEach(b=>b.disabled=true);}}
 initArt();
@@ -57,3 +57,139 @@ initArt();
 let splineApp=null,splineLoading=false;
 $('#open-spline').onclick=async()=>{showDialog($('#spline-dialog'));if(splineApp){splineApp.play();return;}if(splineLoading)return;splineLoading=true;$('#spline-status').hidden=false;$('#spline-status').textContent='Menyiapkan ruang 3D…';try{const {Application}=await import('https://esm.sh/@splinetool/runtime@1.9.82');const instance=new Application($('#spline-canvas'));await Promise.race([instance.load('https://prod.spline.design/6Wq1Q7YGyM-iab9i/scene.splinecode'),new Promise((_,reject)=>setTimeout(()=>reject(Error('Timeout')),25000))]);splineApp=instance;$('#spline-status').hidden=true;if(!$('#spline-dialog').open)splineApp.stop();}catch(error){$('#spline-status').textContent='Ruang Spline belum dapat dimuat. Periksa koneksi lalu tutup dan buka kembali. Patung interaktif di halaman utama tetap bisa dimainkan.';console.warn('Spline unavailable',error);}finally{splineLoading=false;}};
 $('#spline-dialog').addEventListener('close',()=>splineApp?.stop());
+
+// Keep the Three.js sculpture useful beyond the hero: the playground moves the
+// same live canvas into a larger, dedicated interaction space.
+const artDialog = $('#art-dialog');
+const artHome = $('#art-home');
+const artMount = $('#art-mount');
+const artStage = $('#art-stage');
+const playground = $('#open-art');
+if (playground && artDialog && artHome && artMount && artStage) {
+  playground.onclick = () => {
+    showDialog(artDialog);
+    artMount.append(artStage);
+  };
+  artDialog.addEventListener('close', () => artHome.append(artStage));
+}
+
+const places = {
+  kopi: {
+    title: 'Kopi + udara segar', photo: 'assets/kopi.jpg',
+    description: 'Satu cangkir, udara perbukitan, dan waktu yang tidak perlu diburu. Tempat buat ngobrol, bengong, atau duduk sendiri setelah melihat karya.',
+    hours: 'Kopi Selasar buka setiap hari pukul 10.00–18.00 WIB.'
+  },
+  library: {
+    title: 'Satu halaman lagi', photo: 'assets/library.jpg',
+    description: 'Koleksi buku, katalog, jurnal, dan arsip seni yang bisa jadi titik awal untuk rasa ingin tahu berikutnya.',
+    hours: 'Perpustakaan mengikuti jam kunjungan ruang seni: Selasa–Minggu, 10.00–17.00 WIB.'
+  },
+  shop: {
+    title: 'Bawa pulang rasa', photo: 'assets/shop.jpg',
+    description: 'Buku, karya, dan benda pilihan yang membawa sebagian kecil pengalaman Selasar pulang bersamamu.',
+    hours: 'Cek ketersediaan dan informasi terbaru saat berkunjung.'
+  }
+};
+document.querySelectorAll('[data-place]').forEach(card => card.onclick = () => {
+  const place = places[card.dataset.place];
+  if (!place) return;
+  $('#place-photo').src = place.photo;
+  $('#place-photo').alt = place.title;
+  $('#place-title').textContent = place.title;
+  $('#place-description').textContent = place.description;
+  $('#place-hours').textContent = place.hours;
+  showDialog($('#place-dialog'));
+});
+
+const surprise = $('#surprise');
+if (surprise) surprise.onclick = () => {
+  const choices = [...document.querySelectorAll('[data-mood]')];
+  const target = choices[Math.floor(Math.random() * choices.length)];
+  target?.click();
+  for (let i = 0; i < 16; i++) {
+    const piece = document.createElement('span');
+    piece.className = 'confetti';
+    piece.textContent = ['✳', '☺', '●', '✴'][i % 4];
+    piece.style.left = `${innerWidth * (.2 + Math.random() * .6)}px`;
+    piece.style.top = `${innerHeight * (.15 + Math.random() * .35)}px`;
+    piece.style.setProperty('--dx', `${(Math.random() - .5) * 320}px`);
+    piece.style.setProperty('--dy', `${120 + Math.random() * 300}px`);
+    piece.style.setProperty('--r', `${(Math.random() - .5) * 500}deg`);
+    document.body.append(piece);
+    piece.addEventListener('animationend', () => piece.remove());
+  }
+};
+
+document.querySelectorAll('[data-shape]').forEach(button => button.onclick = () => {
+  document.querySelectorAll('[data-shape]').forEach(item => {
+    const selected = item === button;
+    item.classList.toggle('selected', selected);
+    item.setAttribute('aria-pressed', selected);
+  });
+  const transforms = ['rotate(-8deg) scale(1)', 'rotate(13deg) scale(.91,1.13)', 'rotate(0deg) scale(1.16,.83)'];
+  artStage.style.transform = transforms[Number(button.dataset.shape)] || '';
+});
+
+$('#rotate-art')?.addEventListener('click', () => {
+  artStage.style.transform = `rotate(${(Number(artStage.dataset.turn || 0) + 90) % 360}deg)`;
+  artStage.dataset.turn = String((Number(artStage.dataset.turn || 0) + 90) % 360);
+});
+$('#reset-art')?.addEventListener('click', () => {
+  artStage.style.transform = '';
+  artStage.dataset.turn = '0';
+  document.querySelector('[data-shape="0"]')?.click();
+  document.querySelector('[data-mood="0"]')?.click();
+});
+
+// Safari can show the decorative asterisk as a system emoji. Build it as CSS
+// geometry instead, so the mobile artwork keeps the intended visual language.
+const inflatable = $('.inflatable');
+if (inflatable) {
+  inflatable.replaceChildren();
+  inflatable.setAttribute('aria-hidden', 'true');
+  inflatable.style.cssText = [
+    'width:min(76vw,430px)',
+    'height:min(76vw,430px)',
+    'font-size:0',
+    'display:grid',
+    'place-items:center',
+    'border-radius:42% 58% 47% 53% / 54% 42% 58% 46%',
+    'background:radial-gradient(circle at 29% 20%,#fff9 0 4%,transparent 12%),linear-gradient(145deg,#f5ff9f 0%,#a8f45b 26%,#26b96d 60%,#3c4bd3 100%)',
+    'box-shadow:inset 19px 18px 27px #fff7,inset -23px -28px 38px #11386c8c,0 28px 52px #35105b78',
+    'transform:rotate(-14deg)',
+    'overflow:hidden'
+  ].join(';');
+
+  const ring = document.createElement('span');
+  ring.style.cssText = 'width:59%;height:59%;border:clamp(12px,4vw,27px) solid #fff9;border-radius:50%;box-shadow:inset 0 0 0 clamp(9px,3vw,17px) #5933ca,0 0 0 clamp(8px,2vw,14px) #dcff65;transform:rotate(19deg)';
+  const core = document.createElement('span');
+  core.style.cssText = 'position:absolute;width:25%;aspect-ratio:1;border-radius:45% 55% 42% 58%;background:linear-gradient(145deg,#ffb4da,#f15b9b);box-shadow:inset 6px 6px 10px #fff8,inset -8px -8px 13px #8b215988,0 8px 15px #23063766;transform:rotate(21deg)';
+  inflatable.append(ring, core);
+}
+
+// iOS renders several decorative Unicode glyphs as colourful system emoji.
+// Normalize every current and future UI label to text symbols so the identity
+// stays consistent across Safari, Chrome, and desktop browsers.
+const textSymbols = {
+  '✳': '+', '✴': '*', '☺': 'o', '☕': '+',
+  '↗': '→', '↝': '→', '↔': '⇄', '↻': '⟳', '↺': '⟲',
+  '●': '•', 'Ⅱ': '||', '✓': 'OK', '×': 'x'
+};
+const symbolPattern = new RegExp(`[${Object.keys(textSymbols).join('')}]`, 'g');
+const normalizeSymbols = root => {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(node => {
+    const next = node.nodeValue.replace(symbolPattern, character => textSymbols[character]);
+    if (next !== node.nodeValue) node.nodeValue = next;
+  });
+};
+normalizeSymbols(document.body);
+new MutationObserver(records => records.forEach(record => {
+  if (record.type === 'characterData') normalizeSymbols(record.target.parentElement || document.body);
+  record.addedNodes.forEach(node => {
+    if (node.nodeType === Node.TEXT_NODE) normalizeSymbols(node.parentElement || document.body);
+    if (node.nodeType === Node.ELEMENT_NODE) normalizeSymbols(node);
+  });
+})).observe(document.body, { childList: true, characterData: true, subtree: true });

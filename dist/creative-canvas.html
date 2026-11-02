@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffb8d4">
+<title>SSAS Creative Canvas — Create. Share. Get Discovered.</title>
+<meta name="description" content="Discover original community artworks, vote for the Art of the Week, and submit your own work to Selasar Sunaryo's Creative Canvas.">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cc/cc.css">
+<link rel="stylesheet" href="site/site.css">
+<script type="module" src="cc/home.js"></script>
+</head>
+<body class="cc cc-home">
+<a class="cc-skip" href="#main">Skip to content</a>
+<header id="cc-header"></header>
+<main id="main">
+  <section class="cc-hero" aria-labelledby="hero-h">
+    <div class="cc-mesh" aria-hidden="true"></div>
+    <div class="cc-shapes" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i></div>
+    <div class="cc-hero-top"><span>● ART SPACE. OPEN MIND.</span><span>BANDUNG, ID</span></div>
+    <div class="cc-hero-copy">
+      <span class="cc-hero-tag">SSAS CREATIVE CANVAS · CREATE. SHARE. GET DISCOVERED.</span>
+      <h1 id="hero-h">Every Artist<br>Deserves a <span class="cc-fun">Canvas.</span></h1>
+      <p>Discover original artworks, celebrate emerging creativity, and become part of the Selasar Sunaryo artistic community.</p>
+      <div class="cc-hero-actions">
+        <a class="cc-btn neon" href="studio.html">Submit Your Artwork <span>↗</span></a>
+        <a class="cc-link" href="#gallery">Explore Gallery</a>
+      </div>
+    </div>
+    <div class="cc-sticker" aria-hidden="true"><span>NEW</span><b>✳</b></div>
+    <div class="cc-hero-bottom" aria-hidden="true"><span>VOTE · EVERY WEEK</span><span>SCROLL ↓</span></div>
+  </section>
+
+  <div class="cc-marquee" aria-hidden="true"><div>
+    <span>CREATE <i>✳</i> SHARE <i>✳</i> GET DISCOVERED <i>✳</i> ART OF THE WEEK <i>✳</i> ANY AGE · ANY BACKGROUND <i>✳</i></span>
+    <span>CREATE <i>✳</i> SHARE <i>✳</i> GET DISCOVERED <i>✳</i> ART OF THE WEEK <i>✳</i> ANY AGE · ANY BACKGROUND <i>✳</i></span>
+  </div></div>
+
+  <section class="cc-sec cc-feature" id="featured" aria-labelledby="featured-h">
+    <div class="cc-sec-head" data-reveal>
+      <div><span class="cc-eyebrow">Virtual Easel Showcase</span><h2 id="featured-h">Art of the <em>Week</em></h2></div>
+      <p>The community's pick, on the easel. Drag to look around it.</p>
+    </div>
+    <div id="featured-body" class="cc-loading">Loading…</div>
+  </section>
+
+  <section class="cc-sec cc-vote" id="vote" aria-labelledby="vote-h">
+    <div class="cc-sec-head" data-reveal>
+      <div><span class="cc-eyebrow">Community vote</span><h2 id="vote-h">Your vote, <em>this week</em></h2></div>
+      <p>One vote per member. Totals stay hidden until voting closes.</p>
+    </div>
+    <div id="vote-body" class="cc-loading">Loading…</div>
+  </section>
+
+  <section class="cc-sec cc-gallery" id="gallery" aria-labelledby="gallery-h">
+    <div class="cc-sec-head" data-reveal>
+      <div><span class="cc-eyebrow">Community gallery</span><h2 id="gallery-h">Fresh from <em>the studio</em></h2></div>
+      <p>Every artwork here was reviewed by the SSAS team before it appeared.</p>
+    </div>
+    <form class="cc-filters" id="filters" role="search" aria-label="Filter gallery">
+      <label>Medium<select name="medium"><option value="">All media</option></select></label>
+      <label>Category<select name="category"><option value="">All categories</option></select></label>
+      <label>Artist<input type="search" name="artist" placeholder="Artist name" autocomplete="off"></label>
+      <label>Sort<select name="sort"><option value="new">Newest</option><option value="old">Oldest</option><option value="title">Title A–Z</option></select></label>
+    </form>
+    <div id="gallery-body" class="cc-loading" aria-live="polite">Loading…</div>
+    <p style="text-align:center"><button class="cc-btn ghost" id="more" hidden>Load more</button></p>
+  </section>
+
+  <section class="cc-sec cc-archive-sec" id="archive" aria-labelledby="archive-h">
+    <div class="cc-sec-head" data-reveal>
+      <div><span class="cc-eyebrow">Winner archive</span><h2 id="archive-h">Past <em>winners</em></h2></div>
+      <p>Every Art of the Week, kept for good.</p>
+    </div>
+    <div id="archive-body" class="cc-loading">Loading…</div>
+  </section>
+
+  <section class="cc-sec cc-guide" id="guidelines" aria-labelledby="guide-h" style="padding-top:20px">
+    <div class="cc-sec-head" data-reveal>
+      <div><span class="cc-eyebrow">Guidelines &amp; terms</span><h2 id="guide-h" style="font-size:clamp(36px,5vw,70px)">Play fair, <em>make art</em></h2></div>
+    </div>
+    <div class="cc-two" style="gap:30px;align-items:start">
+      <div class="cc-card cc-guide-card" style="background:var(--lav)" data-reveal>
+        <h3>Community guidelines</h3>
+        <ul>
+          <li>Submit only work you created yourself. Artists of any age and background are welcome.</li>
+          <li>No hateful, harassing, sexually explicit or violent-for-shock content, and nothing that infringes someone else's rights.</li>
+          <li>Every submission is reviewed by the SSAS team. Nothing appears publicly before approval, and a reviewer may ask for changes or decline with an explanation.</li>
+          <li>Voting is open to signed-in members with a verified email: one vote per competition, and not for your own work.</li>
+        </ul>
+      </div>
+      <div class="cc-card cc-guide-card" style="background:var(--peach)" data-reveal>
+        <h3>Your rights</h3>
+        <ul>
+          <li>You keep ownership of your artwork. By submitting, you only give permission to display it on this website, with credit to you.</li>
+          <li>Ask for removal any time with “Report or request removal” on your artwork's page. Admins can also take work down.</li>
+          <li>Rights-holders can report suspected copyright infringement from any artwork page.</li>
+          <li>Featuring here is a digital showcase. It is not an official exhibition at Selasar Sunaryo Art Space unless SSAS separately announces one, and SSAS does not endorse every community submission.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+<footer id="cc-footer"></footer>
+</body>
+</html>

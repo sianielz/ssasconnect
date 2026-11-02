@@ -1,0 +1,7 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/pamerans/:slug", "destination": "/pamerans/view/" },
+    { "source": "/programs/:slug", "destination": "/programs/view/" }
+  ]
+}
