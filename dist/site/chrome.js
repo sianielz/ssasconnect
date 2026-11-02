@@ -12,6 +12,7 @@ const NAV = [
 ];
 const path = () => location.pathname.replace(/index\.html$/, '');
 const isHere = (href) => path() === href || (href !== '/' && path().startsWith(href));
+const brandLogo = () => h('img', { class: 'cc-logo', src: '/assets/ssas-logo.png', alt: 'SSAS' });
 
 export function mountChrome() {
   const lang = getLang();
@@ -31,14 +32,14 @@ export function mountChrome() {
   const searchBtn = h('button', { class: 's-icon', type: 'button', 'aria-label': t('search.triggerLabel'), onclick: openSearch, text: '⌕' });
   const langBtn = h('button', { class: 's-icon s-lang', type: 'button', title: lang === 'id' ? 'Switch to English' : 'Ganti ke Bahasa Indonesia', onclick: () => setLang(lang === 'id' ? 'en' : 'id'), text: lang === 'id' ? 'EN' : 'ID' });
   $('#cc-header')?.replaceWith(h('header', { class: 'cc-nav s-nav', id: 'cc-header' },
-    h('a', { class: 'cc-brand', href: '/', 'aria-label': t('footer.title') }, h('span', { class: 'cc-mark', 'aria-hidden': 'true', text: '✳' }), h('span', {}, 'selasar', h('small', { text: 'SUNARYO ART SPACE' }))),
+    h('a', { class: 'cc-brand', href: '/', 'aria-label': t('footer.title') }, brandLogo(), h('span', {}, 'selasar', h('small', { text: 'SUNARYO ART SPACE' }))),
     nav, h('div', { class: 's-tools' }, searchBtn, langBtn, toggle)));
 
   // The official footer lists "Tuesday - Monday", which contradicts the Visit page (Tue–Sun); we follow the Visit page.
   const days = lang === 'en' ? 'Tuesday – Sunday' : 'Selasa – Minggu';
   $('#cc-footer')?.replaceWith(h('footer', { class: 'cc-footer', id: 'cc-footer' },
     h('div', { class: 'cc-footer-top' },
-      h('a', { class: 'cc-brand', href: '/' }, h('span', { class: 'cc-mark', 'aria-hidden': 'true', text: '✳' }), h('span', {}, 'selasar', h('small', { text: 'SUNARYO ART SPACE' }))),
+      h('a', { class: 'cc-brand', href: '/' }, brandLogo(), h('span', {}, 'selasar', h('small', { text: 'SUNARYO ART SPACE' }))),
       h('address', { class: 's-addr' }, h('strong', { text: t('footer.title') }), h('br'), t('footer.address'), h('br'),
         h('a', { href: 'tel:+62222507939', text: '(+62) 22 250 7939' }), ' · ', h('a', { href: 'tel:+62222516508', text: '(+62) 22 251 6508' }), h('br'),
         h('a', { href: 'mailto:selasarsunaryo@gmail.com', text: 'selasarsunaryo@gmail.com' })),

@@ -28,6 +28,7 @@ body.cc{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 "DM Sans
 .cc-brand{display:flex;align-items:center;gap:9px;text-decoration:none;font:800 26px/1 "Manrope",sans-serif;letter-spacing:-1.5px}
 .cc-brand small{display:block;font:700 7px "DM Sans",sans-serif;letter-spacing:1.7px;margin-top:3px;color:var(--ink)}
 .cc-mark{font:36px/1 Arial,sans-serif;color:var(--purple)}
+.cc-logo{width:74px;height:44px;object-fit:contain;object-position:left center;display:block}
 .cc-nav nav{display:flex;gap:28px;font-size:12px;font-weight:600}
 .cc-nav nav a{text-decoration:none;padding:6px 2px;transition:transform .25s,color .25s}
 .cc-nav nav a:hover,.cc-nav nav a[aria-current]{transform:rotate(-5deg);color:#a324ab}
@@ -222,6 +223,7 @@ dialog.cc-dialog::backdrop{background:#2a0c4699}
 .cc-footer-top{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
 .cc-footer-top p{font-size:13px;line-height:1.7;color:#d5b6ed}
 .cc-footer .cc-brand,.cc-footer .cc-brand small{color:#fcebdd}.cc-footer .cc-mark{color:var(--pink)}
+.cc-footer .cc-logo{filter:brightness(1.18) saturate(1.18)}
 .cc-footer-word{font:800 clamp(56px,13vw,200px)/1.35 "Manrope",sans-serif;letter-spacing:-.08em;display:flex;justify-content:space-between;align-items:center;color:#f8a0cd;overflow:hidden}
 .cc-footer-word span{font:.8em Arial,sans-serif;color:var(--lime);transform:rotate(-15deg)}
 .cc-footer-bottom{border-top:1px solid #67417f;padding-top:20px;display:grid;gap:6px;font-size:11px;color:#ceb2e0}

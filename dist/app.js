@@ -193,3 +193,13 @@ new MutationObserver(records => records.forEach(record => {
     if (node.nodeType === Node.ELEMENT_NODE) normalizeSymbols(node);
   });
 })).observe(document.body, { childList: true, characterData: true, subtree: true });
+
+// Use the supplied SSAS lock-up everywhere this legacy playground renders a mark.
+document.querySelectorAll('.brand-symbol').forEach(mark => {
+  const logo = document.createElement('img');
+  logo.src = '/assets/ssas-logo.png';
+  logo.alt = 'SSAS';
+  logo.className = 'brand-logo';
+  logo.style.cssText = 'width:76px;height:44px;object-fit:contain;object-position:left center;display:block';
+  mark.replaceWith(logo);
+});
