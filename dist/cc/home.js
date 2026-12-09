@@ -24,8 +24,17 @@ async function loadFeatured(sb) {
   if (error) { box.append(h('p', { class: 'cc-error', text: 'Could not load the showcase.' })); return; }
   const rows = (data || []).filter((r) => r.artwork);
   if (!rows.length) {
-    box.append(h('div', { class: 'cc-empty', text: 'The first Art of the Week has not been chosen yet. Submit your work and join the vote.' }));
     arch.append(h('div', { class: 'cc-empty', text: 'No winners yet.' }));
+    // No winner yet: put the newest approved artwork on the easel, clearly labelled as "Featured" (not Art of the Week).
+    const { data: latest } = await sb.from('cc_artworks').select(ART_SELECT).eq('status', 'approved').order('approved_at', { ascending: false }).limit(1);
+    if (latest?.length) {
+      const a = latest[0]; const url = await artworkUrls([a.image_path]);
+      const fig = easel({ a, url, comp: null, label: 'Featured artwork' });
+      box.append(fig, h('p', { class: 'cc-muted', style: 'text-align:center;margin-top:18px', text: 'The first Art of the Week will be chosen by community vote. Until then, here is our newest artwork.' }));
+      import('./easel3d.js').then((m) => m.upgradeEasel(fig, url(a.image_path), a.title, a.format)).catch(() => {});
+      return;
+    }
+    box.append(h('div', { class: 'cc-empty', text: 'The first artwork will appear here as soon as it is approved. Submit yours!' }));
     return;
   }
   const url = await artworkUrls(rows.map((r) => r.artwork.image_path));
@@ -111,7 +120,9 @@ async function loadGallery(sb, append = false) {
   const url = await artworkUrls(data.map((a) => a.image_path));
   const grid = $('#grid');
   if (!data.length && !append) clear(body).append(h('div', { class: 'cc-empty', text: 'No artworks match yet.' }));
-  data.forEach((a) => grid.append(artworkCard(a, url)));
+  const { data: st } = data.length ? await sb.from('cc_artwork_stats').select('artwork_id,likes,comments').in('artwork_id', data.map((a) => a.id)) : { data: [] };
+  const stat = Object.fromEntries((st || []).map((r) => [r.artwork_id, r]));
+  data.forEach((a) => grid.append(artworkCard(a, url, h('p', { class: 'cc-card-stats', 'aria-label': `${stat[a.id]?.likes || 0} likes, ${stat[a.id]?.comments || 0} comments` }, h('span', { text: `♥ ${stat[a.id]?.likes || 0}` }), h('span', { text: `💬 ${stat[a.id]?.comments || 0}` })))));
   more.hidden = data.length < PAGE;
   if (!append) refreshCategories(sb);
 }

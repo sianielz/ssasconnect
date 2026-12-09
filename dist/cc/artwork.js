@@ -1,4 +1,5 @@
-import { client, configured, h, $, clear, mountChrome, setupNotice, artworkUrls, avatarUrl, session, toast, errMsg, fmtWeek, fmtDate } from './cc.js';
+import { client, configured, h, $, clear, mountChrome, setupNotice, artworkUrls, avatarUrl, session, isAdmin, toast, errMsg, fmtWeek, fmtDate } from './cc.js';
+import { likeBox, commentsBox } from './social.js';
 
 mountChrome();
 const body = $('#body');
@@ -38,6 +39,11 @@ async function main() {
         h('span', {}, h('strong', { text: a.artist.display_name }), h('br'), h('span', { class: 'cc-muted', text: `@${a.artist.username}${a.artist.city ? ' · ' + a.artist.city : ''}` }))),
       h('p', { class: 'cc-muted', style: 'margin-top:18px;font-size:.88rem', text: 'Artwork © the artist. Shown on this website with the artist\'s permission; not an official SSAS exhibition.' }),
       a.status === 'approved' ? h('button', { class: 'cc-btn small ghost', type: 'button', onclick: () => reportDialog(sb, a, sess, mine), text: mine ? 'Request removal' : 'Report or request removal' }) : null)));
+  if (a.status === 'approved') {
+    const likes = await likeBox(sb, a, sess);
+    body.querySelector('.cc-split > div:last-child')?.insertBefore(likes, body.querySelector('.cc-split > div:last-child h1').nextSibling);
+    body.append(h('div', { class: 'cc-social' }, commentsBox(sb, a, sess, await isAdmin())));
+  }
 }
 
 function notFound() {

@@ -50,12 +50,22 @@ Pages: `creative-canvas.html` (gallery, Virtual Easel, voting, winner archive, g
 
 Backend: Supabase (Auth, Postgres with RLS, Storage). The site stays static; `dist/cc/*.js` talks to Supabase with the public anon key.
 
-### Setup
-1. Create a Supabase project. Apply `supabase/migrations/0001_creative_canvas.sql` then `0002_artwork_format.sql`, in order (SQL editor or `supabase db push`). It is additive: it creates `cc_*` tables, functions, policies and the `cc-artworks` (private) / `cc-avatars` (public) buckets.
-2. Put the project URL and **anon** key in `dist/cc/config.js`. Never use the service_role key there. Set the timezone there too (default `Asia/Jakarta`).
-3. Auth → URL configuration: add the deployed site URL. Keep "Confirm email" on; voting requires a verified email.
-4. Make yourself an admin (SQL editor, after signing up once): `insert into public.cc_admins (user_id) select id from auth.users where email = 'you@example.com';`
-5. Deploy `dist` as before.
+### Setup (about 10 minutes, one time)
+1. Create a project at supabase.com (any region; Singapore is closest, Paris also works).
+2. **SQL Editor → paste all of [`supabase/setup.sql`](supabase/setup.sql) → Run.** One paste sets up everything (tables, security rules, voting, image buckets, admin tools). It is rebuilt from `supabase/migrations/` with `node supabase/build-setup.mjs`.
+3. **Authentication → Providers → Email.** For an easy start turn **Confirm email OFF** (people can sign up and use the site immediately). For public launch keep it ON and add your own SMTP under Authentication → SMTP Settings; Supabase's built-in email is heavily rate-limited. Also set **Authentication → URL Configuration → Site URL** to the deployed website address.
+4. **Project Settings → API:** put the *Project URL* and the *anon/publishable* key in `dist/cc/config.js` (never the service_role key).
+5. Deploy `dist`. Then everything else happens **on the website**:
+   - Anyone creates an account and artist profile at `/studio.html` (sign up, profile, submit artwork, see review status).
+   - **You become admin from the site:** open `/admin.html`, sign in, and click **Become the first admin**. Do this yourself before sharing the link; the button disappears once an admin exists.
+   - Add or remove other admins in `/admin.html → Admins` (by username). Approve artwork, create competitions and publish results from the same page.
+
+### Community (comments, likes, chat)
+- **Likes and comments** on every approved artwork (`/artwork.html`): one like per member, comments with one level of replies, delete your own, report anyone's. Counts show on the gallery cards; who liked stays private.
+- **Chat rooms** (`/community.html`): Community Lounge, Feedback Corner and a read-only Announcements room. Signed-in members only (read and write), realtime with a polling fallback. **There are no private/direct messages**, on purpose: the platform welcomes artists of any age.
+- **Safety**: rate limits on comments (4 s apart, 30/hour) and chat (1.5 s apart, 20/minute), mute/ban by username (1 h, 24 h, 7 d or permanent), reports on comments and messages, admin hide/delete. Admins handle everything in `/admin.html -> Community`.
+- Database: `supabase/migrations/0004_community.sql` (included in `supabase/setup.sql`). If your project already has 0001-0003, run only `0004` in the SQL Editor. To get instant chat, check Database -> Replication that `cc_chat_messages` is in the `supabase_realtime` publication (the migration adds it automatically when that publication exists).
+- Before the first Art of the Week is chosen, the 3D easel shows the newest approved artwork labelled "Featured artwork".
 
 ### How it works
 - Artwork states: draft → pending → approved / rejected / changes_requested (→ resubmit); approved can be unpublished and republished. Artists cannot change status; only `cc_submit_artwork` and admin-only `cc_moderate_artwork` can, and every change is logged with a timestamp and reason.

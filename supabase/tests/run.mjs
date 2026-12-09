@@ -323,5 +323,149 @@ await denied('cannot upload into someone else\'s folder', async () => {
   await as('bob'); await q('insert into storage.objects (bucket_id,name) values ($1,$2)', ['cc-artworks', `${ID.alice}/evil.webp`]);
 });
 
+console.log('\nAdmin management');
+await ok('has_admin is true; claiming is refused while an admin exists', async () => {
+  await as('bob'); eq((await q('select cc_has_admin() v'))[0].v, true);
+  await denied('claim while admin exists', () => q('select cc_claim_first_admin()'), 'already exists');
+});
+await ok('first claim works once on an empty system; anon cannot claim; second claimant is refused', async () => {
+  await su(); const saved = await q('select user_id from cc_admins'); await q('delete from cc_admins');
+  await as('bob'); eq((await q('select cc_has_admin() v'))[0].v, false);
+  await as(null); await denied('anon claim', () => q('select cc_claim_first_admin()'));
+  await as('bob'); await q('select cc_claim_first_admin()');
+  eq((await q('select cc_is_admin() v'))[0].v, true);
+  await as('carol'); await denied('second claim', () => q('select cc_claim_first_admin()'), 'already exists');
+  await su(); for (const r of saved) await q('insert into cc_admins values ($1) on conflict do nothing', [r.user_id]); // restore fixtures
+});
+await ok('admin adds an admin by username, lists, and removes; last admin is protected; non-admin refused', async () => {
+  await as('carol'); await denied('non-admin add', () => q("select cc_add_admin('carol')"), 'Admin access');
+  await as('bob'); await q("select cc_add_admin('carol')");
+  await denied('unknown username', () => q("select cc_add_admin('nobody_here')"), 'No artist profile');
+  eq((await q('select * from cc_list_admins()')).some((r) => r.username === 'carol'), true);
+  await as('carol'); eq((await q('select cc_is_admin() v'))[0].v, true);
+  await as('bob'); await q('select cc_remove_admin($1)', [ID.carol]);
+  await as('carol'); eq((await q('select cc_is_admin() v'))[0].v, false);
+  await su(); await q('delete from cc_admins where user_id <> $1', [ID.admin]);
+  await as('admin'); await denied('remove last admin', () => q('select cc_remove_admin($1)', [ID.admin]), 'last admin');
+});
+
+console.log('\nCommunity: comments');
+const ago = async (table, col, id, interval) => { await su(); await q(`update ${table} set ${col} = now() - interval '${interval}' where ${col === 'created_at' ? 'true' : 'false'} and id = $1`, [id]); };
+const age = async () => { await su(); await q("update cc_comments set created_at = now() - interval '2 minutes'"); await q("update cc_chat_messages set created_at = now() - interval '2 minutes'"); };
+let c1, c2;
+await ok('signed-in member comments on an approved artwork; anon cannot; pending artwork refused', async () => {
+  await as('bob'); c1 = (await q("insert into cc_comments (artwork_id,author_id,body) values ($1,$2,'Lovely colours!') returning id", [art.sunrise, ID.bob]))[0].id;
+  await as(null); await denied('anon insert', () => q("insert into cc_comments (artwork_id,author_id,body) values ($1,$2,'hi')", [art.sunrise, ID.bob]));
+  await as('carol'); await denied('comment on unapproved', async () => {
+    await su(); const w = (await q("select id from cc_artworks where title='wip'"))[0].id; await as('carol');
+    await q("insert into cc_comments (artwork_id,author_id,body) values ($1,$2,'x')", [w, ID.carol]); });
+  await denied('as someone else', () => q("insert into cc_comments (artwork_id,author_id,body) values ($1,$2,'imposter')", [art.sunrise, ID.bob]));
+});
+await ok('rate limit blocks rapid comments; allowed again later', async () => {
+  await as('bob'); await denied('too fast', () => q("insert into cc_comments (artwork_id,author_id,body) values ($1,$2,'again')", [art.sunrise, ID.bob]), 'Slow down');
+  await age(); await as('bob'); await q("insert into cc_comments (artwork_id,author_id,body) values ($1,$2,'second one')", [art.sunrise, ID.bob]);
+});
+await ok('replies go one level deep only; must match the artwork', async () => {
+  await age(); await as('alice'); c2 = (await q("insert into cc_comments (artwork_id,author_id,parent_id,body) values ($1,$2,$3,'Thank you!') returning id", [art.sunrise, ID.alice, c1]))[0].id;
+  await age(); await as('carol');
+  await denied('reply to a reply', () => q("insert into cc_comments (artwork_id,author_id,parent_id,body) values ($1,$2,$3,'nested')", [art.sunrise, ID.carol, c2]), 'one level');
+  await age(); await as('carol'); await denied('wrong artwork', () => q("insert into cc_comments (artwork_id,author_id,parent_id,body) values ($1,$2,$3,'x')", [art.harbor, ID.carol, c1]), 'Invalid reply');
+});
+await ok('public reads visible comments; admin hides one; hidden is invisible to the public but visible to its author and admin', async () => {
+  await as(null); eq((await q('select * from cc_comments where artwork_id=$1', [art.sunrise])).length, 3);
+  await as('carol'); await denied('non-admin hide', () => q("select cc_moderate_comment($1,'hide','rude')", [c1]), 'Admin access');
+  await as('admin'); await q("select cc_moderate_comment($1,'hide','off-topic')", [c1]);
+  await as(null); eq((await q('select * from cc_comments where artwork_id=$1', [art.sunrise])).length, 2);
+  await as('bob'); eq((await q('select * from cc_comments where id=$1', [c1])).length, 1);
+  await as('admin'); await q("select cc_moderate_comment($1,'unhide')", [c1]);
+  await as(null); eq((await q('select * from cc_comments where artwork_id=$1', [art.sunrise])).length, 3);
+});
+await ok('authors delete their own comments; others cannot; admin can', async () => {
+  await as('carol'); await q('delete from cc_comments where id=$1', [c1]);
+  await su(); eq((await q('select * from cc_comments where id=$1', [c1])).length, 1);
+  await as('admin'); await q("select cc_moderate_comment($1,'delete')", [c2]);
+  await su(); eq((await q('select * from cc_comments where id=$1', [c2])).length, 0);
+  await as('bob'); await q('delete from cc_comments where id=$1', [c1]);
+  await su(); eq((await q('select * from cc_comments where id=$1', [c1])).length, 0);
+});
+
+console.log('\nCommunity: likes and counts');
+await ok('like once, no duplicates, unlike; anon cannot like; counts are public; who liked is private', async () => {
+  await as('bob'); await q('insert into cc_likes values ($1,$2)', [art.harbor, ID.bob]);
+  await denied('duplicate like', () => q('insert into cc_likes values ($1,$2)', [art.harbor, ID.bob]), 'duplicate');
+  await as('carol'); await q('insert into cc_likes values ($1,$2)', [art.harbor, ID.carol]);
+  await as(null); await denied('anon like', () => q('insert into cc_likes values ($1,$2)', [art.harbor, ID.bob]));
+  eq(Number((await q('select likes from cc_artwork_stats where artwork_id=$1', [art.harbor]))[0].likes), 2);
+  eq((await q('select * from cc_likes')).length, 0);                   // anon sees no rows
+  await as('bob'); eq((await q('select * from cc_likes')).length, 1);  // members see only their own
+  await denied('like as someone else', () => q('insert into cc_likes values ($1,$2)', [art.forest, ID.carol]));
+  await q('delete from cc_likes where artwork_id=$1 and user_id=$2', [art.harbor, ID.bob]);
+  await as(null); eq(Number((await q('select likes from cc_artwork_stats where artwork_id=$1', [art.harbor]))[0].likes), 1);
+});
+
+console.log('\nCommunity: chat');
+await ok('rooms are public; messages need sign-in to read and write', async () => {
+  await as(null); eq((await q('select * from cc_chat_rooms')).length, 3);
+  await denied('anon read', async () => { const r = await q('select * from cc_chat_messages'); if (r.length === 0) throw new Error('empty (RLS)'); }, 'empty');
+  await denied('anon post', () => q("insert into cc_chat_messages (room,author_id,body) values ('lounge',$1,'hi')", [ID.bob]));
+});
+let m1;
+await ok('member posts; others read; rate limited; cannot post as someone else', async () => {
+  await age(); await as('bob'); m1 = (await q("insert into cc_chat_messages (room,author_id,body) values ('lounge',$1,'hello everyone') returning id", [ID.bob]))[0].id;
+  await as('carol'); eq((await q("select * from cc_chat_messages where room='lounge'")).length, 1);
+  await as('bob'); await denied('too fast', () => q("insert into cc_chat_messages (room,author_id,body) values ('lounge',$1,'again')", [ID.bob]), 'Slow down');
+  await age(); await as('carol'); await denied('impersonate', () => q("insert into cc_chat_messages (room,author_id,body) values ('lounge',$1,'x')", [ID.bob]));
+});
+await ok('announcements room is admin-only', async () => {
+  await su(); await q("insert into cc_artist_profiles (id,username,display_name) values ($1,'ssas_team','SSAS Team') on conflict do nothing", [ID.admin]);
+  await age(); await as('bob'); await denied('member in announcements', () => q("insert into cc_chat_messages (room,author_id,body) values ('announcements',$1,'hi')", [ID.bob]), 'SSAS team');
+  await as('admin'); await q("insert into cc_chat_messages (room,author_id,body) values ('announcements',$1,'Welcome!')", [ID.admin]);
+});
+await ok('delete own message; cannot delete others; admin can; deleted messages vanish for members', async () => {
+  await age(); await as('carol'); await denied('delete other', () => q('select cc_delete_message($1)', [m1]), 'own messages');
+  await as('bob'); await q('select cc_delete_message($1)', [m1]);
+  await as('carol'); eq((await q("select * from cc_chat_messages where id=$1", [m1])).length, 0);
+  await as('admin'); eq((await q("select * from cc_chat_messages where id=$1", [m1])).length, 1);
+  await age(); await as('bob'); const m2 = (await q("insert into cc_chat_messages (room,author_id,body) values ('lounge',$1,'second') returning id", [ID.bob]))[0].id;
+  await as('admin'); await q('select cc_delete_message($1)', [m2]);
+  await denied('anon delete', async () => { await as(null); await q('select cc_delete_message($1)', [m2]); });
+});
+
+console.log('\nCommunity: mute, ban and reports');
+await ok('admin mutes a member: cannot comment, chat or like; mute can be cleared; admins cannot be muted', async () => {
+  await as('carol'); await denied('non-admin mute', () => q("select cc_set_member_status('bob','mute_1h','x')"), 'Admin access');
+  await as('admin'); await q("select cc_set_member_status('bob','mute_1h','spam')");
+  await age(); await as('bob');
+  await denied('muted comment', () => q("insert into cc_comments (artwork_id,author_id,body) values ($1,$2,'x')", [art.sunrise, ID.bob]));
+  await denied('muted chat', () => q("insert into cc_chat_messages (room,author_id,body) values ('lounge',$1,'x')", [ID.bob]));
+  await denied('muted like', () => q('insert into cc_likes values ($1,$2)', [art.forest, ID.bob]));
+  eq((await q('select muted_until > now() as m from cc_member_status'))[0].m, true);       // can see own status
+  await as('admin'); eq((await q('select * from cc_list_member_status()')).length, 1);
+  await denied('mute an admin', () => q("select cc_set_member_status('ssas_team','ban')"), 'Admins cannot');
+  await q("select cc_set_member_status('bob','clear')");
+  await as('bob'); await q("insert into cc_comments (artwork_id,author_id,body) values ($1,$2,'back again')", [art.sunrise, ID.bob]);
+});
+await ok('ban blocks posting until cleared; unknown username/action rejected', async () => {
+  await as('admin'); await q("select cc_set_member_status('carol','ban','abuse')");
+  await age(); await as('carol'); await denied('banned chat', () => q("insert into cc_chat_messages (room,author_id,body) values ('lounge',$1,'x')", [ID.carol]));
+  await as('admin'); await denied('unknown user', () => q("select cc_set_member_status('nobody_here','ban')"), 'No member');
+  await denied('unknown action', () => q("select cc_set_member_status('carol','explode')"), 'Unknown action');
+  await q("select cc_set_member_status('carol','clear')");
+});
+await ok('members report content; duplicates blocked; reporters see only their own; admin resolves', async () => {
+  await as('carol'); await q("insert into cc_content_reports (kind,target_id,reporter_id,reason) values ('comment',$1,$2,'This is unkind')", [c1, ID.carol]);
+  await denied('duplicate report', () => q("insert into cc_content_reports (kind,target_id,reporter_id,reason) values ('comment',$1,$2,'again')", [c1, ID.carol]));
+  await as('bob'); eq((await q('select * from cc_content_reports')).length, 0);
+  await as('admin'); const id = (await q('select id from cc_content_reports'))[0].id;
+  await q("update cc_content_reports set status='resolved' where id=$1", [id]);
+  eq((await q('select resolved_by from cc_content_reports'))[0].resolved_by, ID.admin);
+  await as(null); await denied('anon report', () => q("insert into cc_content_reports (kind,target_id,reporter_id,reason) values ('message','1',$1,'bad')", [ID.carol]));
+});
+await ok('anon cannot call community admin functions', async () => {
+  await as(null);
+  await denied('moderate', () => q("select cc_moderate_comment($1,'hide')", [c1]));
+  await denied('list status', () => q('select * from cc_list_member_status()'));
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

@@ -113,6 +113,12 @@ export function setupNotice() {
 export async function mountChrome() {
   await loadI18n();
   siteChrome();
+  if (document.body.classList.contains('cc-home')) return;
+  const here = location.pathname.split('/').pop();
+  const link = (href, label) => h('a', { href, 'aria-current': href.split('#')[0] === here ? 'page' : null, text: label });
+  document.querySelector('#cc-header')?.after(h('nav', { class: 'cc-subnav', 'aria-label': 'Creative Canvas' },
+    link('creative-canvas.html', 'Canvas home'), link('creative-canvas.html#gallery', 'Gallery'), link('creative-canvas.html#vote', 'Vote'),
+    link('creative-canvas.html#archive', 'Winners'), link('community.html', 'Community chat'), link('studio.html', 'My studio')));
 }
 
 /** Client-side image check + downscale. Server limits (type, 5 MB) still apply. */

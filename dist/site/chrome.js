@@ -46,7 +46,7 @@ export function mountChrome() {
       h('div', { class: 's-hours' }, h('strong', { text: t('footer.operationalHour') }), h('br'), `${days} · ${t('footer.hours')}`, h('br'), t('footer.closedNote'))),
     h('div', { class: 'cc-footer-word', 'aria-hidden': 'true' }, 'stay curious', h('span', { text: '✳' })),
     h('div', { class: 'cc-footer-bottom' },
-      h('p', {}, h('a', { href: '/about/history/', text: t('footer.links.about') }), ' · ', h('a', { href: '/visit/', text: t('footer.links.join') }), ' · ', h('a', { href: '/join/host/', text: t('footer.links.hostEvent') }), ' · ', h('a', { href: '/creative-canvas.html', text: 'Creative Canvas' })),
+      h('p', {}, h('a', { href: '/about/history/', text: t('footer.links.about') }), ' · ', h('a', { href: '/visit/', text: t('footer.links.join') }), ' · ', h('a', { href: '/join/host/', text: t('footer.links.hostEvent') }), ' · ', h('a', { href: '/creative-canvas.html', text: 'Creative Canvas' }), ' · ', h('a', { href: '/community.html', text: 'Community' })),
       h('p', {}, lang === 'en' ? 'Content and photography: ' : 'Konten & foto: ', h('a', { href: 'https://selasarsunaryo.org', target: '_blank', rel: 'noopener', text: 'selasarsunaryo.org ↗' })))));
   accessibilityWidget();
   effects();

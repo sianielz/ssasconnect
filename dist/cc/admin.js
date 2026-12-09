@@ -6,7 +6,7 @@ import { client, configured, h, $, clear, mountChrome, setupNotice, artworkUrls,
 mountChrome();
 const body = $('#body');
 const TABS = [['overview', 'Overview'], ['submissions', 'Artwork Submissions'], ['gallery', 'Approved Gallery'],
-  ['competitions', 'Weekly Competitions'], ['results', 'Voting Results'], ['winners', 'Featured Winners'], ['reports', 'Moderation Reports']];
+  ['competitions', 'Weekly Competitions'], ['results', 'Voting Results'], ['winners', 'Featured Winners'], ['reports', 'Moderation Reports'], ['community', 'Community'], ['admins', 'Admins']];
 let sb, tab = 'overview';
 const ART = '*,artist:cc_artist_profiles(username,display_name,city)';
 
@@ -15,7 +15,10 @@ async function main() {
   sb = await client();
   clear(body).className = '';
   if (!(await session())) { body.append(h('div', { class: 'cc-card cc-notice' }, h('h2', { text: 'Sign in required' }), h('a', { class: 'cc-btn', href: 'studio.html?next=admin.html', text: 'Sign in' }))); return; }
-  if (!(await isAdmin())) { body.append(h('div', { class: 'cc-card cc-notice' }, h('h2', { text: 'No access' }), h('p', { text: 'This account is not a Creative Canvas administrator.' }))); return; }
+  if (!(await isAdmin())) {
+    const { data: has } = await sb.rpc('cc_has_admin');
+    if (has === false) { body.append(claimCard()); return; }
+    body.append(h('div', { class: 'cc-card cc-notice' }, h('h2', { text: 'No access' }), h('p', { text: 'This account is not a Creative Canvas administrator.' }))); return; }
   await sb.rpc('cc_sync_competitions');
   shell(); show();
 }
@@ -30,7 +33,7 @@ async function show() {
   const p = clear($('#panel')); p.append(h('div', { class: 'cc-loading', text: 'Loading…' }));
   try {
     const view = { overview, submissions: () => artworks(['pending', 'changes_requested', 'rejected', 'unpublished', 'approved'], 'pending'), gallery: () => artworks(['approved'], 'approved', true),
-      competitions, results, winners, reports }[tab];
+      competitions, results, winners, reports, community, admins }[tab];
     const node = await view(); clear(p).append(node);
   } catch (e) { clear(p).append(h('p', { class: 'cc-error', text: errMsg(e) })); }
 }
@@ -244,6 +247,87 @@ async function reports() {
         h('button', { class: 'cc-btn small ghost', type: 'button', onclick: async () => { const n = await noteDialog('Dismiss report', { label: 'Internal note' }); if (n === null) return; await sb.from('cc_reports').update({ status: 'dismissed', admin_note: n || null }).eq('id', r.id); load(); }, text: 'Dismiss' })) : h('span')))));
   };
   sel.addEventListener('change', load); await load(); return wrap;
+}
+
+/* ------------------------------------------------------------ admins -- */
+function claimCard() {
+  const btn = h('button', { class: 'cc-btn', type: 'button', text: 'Become the first admin' });
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    const { error } = await sb.rpc('cc_claim_first_admin');
+    if (error) { toast(errMsg(error), 'error'); btn.disabled = false; return; }
+    toast('You are now the admin.', 'ok'); location.reload();
+  });
+  return h('div', { class: 'cc-card cc-notice' }, h('h2', { text: 'No admin has been set up yet' }),
+    h('p', { text: 'You are signed in. The first person to click the button below becomes the administrator of Creative Canvas. Do this yourself before sharing the website link with anyone else.' }), h('p', {}, btn),
+    h('p', { class: 'cc-muted', text: 'After this the button disappears, and more admins are added from the Admins tab.' }));
+}
+
+async function admins() {
+  const { data, error } = await sb.rpc('cc_list_admins'); if (error) throw error;
+  const me = (await session()).user.id;
+  const input = h('input', { type: 'text', id: 'adm-u', placeholder: 'username', autocomplete: 'off', 'aria-label': 'Username of the new admin' });
+  const err = h('p', { class: 'cc-error', role: 'alert' });
+  const form = h('form', { class: 'cc-filters', onsubmit: async (e) => {
+    e.preventDefault(); err.textContent = '';
+    if (!input.value.trim()) { err.textContent = 'Enter a username.'; return; }
+    const r = await sb.rpc('cc_add_admin', { p_username: input.value.trim() });
+    if (r.error) { err.textContent = errMsg(r.error); return; }
+    toast('Admin added.', 'ok'); refresh();
+  } }, h('label', {}, 'Add an admin by username', input), h('button', { class: 'cc-btn', type: 'submit', style: 'align-self:end', text: 'Add admin' }));
+  return h('div', {},
+    h('p', { class: 'cc-muted', text: 'The new admin must first sign up at My studio and create an artist profile.' }), form, err,
+    h('ul', { class: 'cc-list' }, data.map((a) => h('li', { class: 'cc-row', style: 'grid-template-columns:1fr auto' },
+      h('div', {}, h('h3', { text: a.display_name || '(no profile)' }), h('p', { class: 'cc-muted', style: 'margin:2px 0', text: `${a.username ? '@' + a.username : a.user_id} · admin since ${fmtDateTime(a.created_at)}${a.user_id === me ? ' · you' : ''}` })),
+      h('button', { class: 'cc-btn small danger', type: 'button', onclick: async () => { if (!confirm(`Remove admin rights from ${a.display_name || a.username || 'this user'}?`)) return; const r = await sb.rpc('cc_remove_admin', { p_user: a.user_id }); if (r.error) return toast(errMsg(r.error), 'error'); toast('Removed.', 'ok'); if (a.user_id === me) location.reload(); else refresh(); }, text: 'Remove' })))));
+}
+
+/* --------------------------------------------------------- community --- */
+async function community() {
+  const wrap = h('div', {});
+  const { data: reps, error } = await sb.from('cc_content_reports').select('*').eq('status', 'open').order('created_at', { ascending: false }).limit(100); if (error) throw error;
+  const cIds = reps.filter((r) => r.kind === 'comment').map((r) => r.target_id), mIds = reps.filter((r) => r.kind === 'message').map((r) => Number(r.target_id)).filter(Number.isFinite);
+  const [{ data: cm }, { data: ms }] = await Promise.all([
+    cIds.length ? sb.from('cc_comments').select('id,body,status,artwork_id,author_id,author:cc_artist_profiles(username,display_name)').in('id', cIds) : { data: [] },
+    mIds.length ? sb.from('cc_chat_messages').select('id,body,deleted,room,author_id,author:cc_artist_profiles(username,display_name)').in('id', mIds) : { data: [] }]);
+  const target = (r) => (r.kind === 'comment' ? (cm || []).find((x) => x.id === r.target_id) : (ms || []).find((x) => String(x.id) === r.target_id));
+  const actionSelect = (def) => {
+    const sel = h('select', { 'aria-label': 'Action' }, [['mute_1h', 'Mute 1 hour'], ['mute_24h', 'Mute 24 hours'], ['mute_7d', 'Mute 7 days'], ['ban', 'Ban from posting'], ['clear', 'Clear restrictions']].map(([v, l]) => h('option', { value: v, text: l })));
+    if (def) sel.value = def; return sel;
+  };
+  const applyStatus = async (username, action, reason) => {
+    const r = await sb.rpc('cc_set_member_status', { p_username: username, p_action: action, p_reason: reason || null });
+    if (r.error) { toast(errMsg(r.error), 'error'); return false; }
+    toast('Member status updated.', 'ok'); return true;
+  };
+  wrap.append(h('h2', { style: 'font-size:26px;margin:18px 0 8px', text: `Reported content (${reps.length})` }));
+  if (!reps.length) wrap.append(h('div', { class: 'cc-empty', text: 'No open reports.' }));
+  wrap.append(h('ul', { class: 'cc-list' }, reps.map((r) => {
+    const t = target(r); const who = t?.author?.username; const sel = actionSelect('mute_24h');
+    return h('li', { class: 'cc-row', style: 'grid-template-columns:1fr;align-items:start' },
+      h('div', {}, h('h3', { text: `${r.kind} report` }), h('p', { class: 'cc-muted', style: 'margin:2px 0', text: `Reason: ${r.reason} · ${fmtDateTime(r.created_at)}` }),
+        t ? h('blockquote', { style: 'margin:10px 0;padding:10px 14px;background:#fff;border-radius:14px;border-left:4px solid var(--pink)' }, h('strong', { text: `${t.author?.display_name || 'Member'}${who ? ' (@' + who + ')' : ''}: ` }), t.body, (t.status === 'hidden' || t.deleted) ? h('em', { class: 'cc-muted', text: ' [already hidden/deleted]' }) : null)
+          : h('p', { class: 'cc-muted', text: 'The content no longer exists.' })),
+      h('div', { class: 'cc-actions' },
+        t && r.kind === 'comment' && t.status === 'visible' ? h('button', { class: 'cc-btn small danger', type: 'button', onclick: async () => { const x = await sb.rpc('cc_moderate_comment', { p_id: t.id, p_action: 'hide', p_reason: r.reason }); x.error ? toast(errMsg(x.error), 'error') : refresh(); }, text: 'Hide comment' }) : null,
+        t && r.kind === 'message' && !t.deleted ? h('button', { class: 'cc-btn small danger', type: 'button', onclick: async () => { const x = await sb.rpc('cc_delete_message', { p_id: t.id }); x.error ? toast(errMsg(x.error), 'error') : refresh(); }, text: 'Delete message' }) : null,
+        who ? [sel, h('button', { class: 'cc-btn small ghost', type: 'button', onclick: async () => { if (await applyStatus(who, sel.value, r.reason)) refresh(); }, text: `Apply to @${who}` })] : null,
+        h('button', { class: 'cc-btn small ghost', type: 'button', onclick: async () => { await sb.from('cc_content_reports').update({ status: 'resolved' }).eq('id', r.id); refresh(); }, text: 'Resolve' }),
+        h('button', { class: 'cc-btn small ghost', type: 'button', onclick: async () => { await sb.from('cc_content_reports').update({ status: 'dismissed' }).eq('id', r.id); refresh(); }, text: 'Dismiss' })));
+  })));
+  const user = h('input', { type: 'text', id: 'ms-u', placeholder: 'username', autocomplete: 'off', 'aria-label': 'Username' });
+  const reason = h('input', { type: 'text', id: 'ms-r', placeholder: 'Reason (optional)', 'aria-label': 'Reason' });
+  const act = actionSelect('mute_24h');
+  wrap.append(h('h2', { style: 'font-size:26px;margin:36px 0 8px', text: 'Mute or ban a member' }),
+    h('form', { class: 'cc-filters', onsubmit: async (e) => { e.preventDefault(); if (!user.value.trim()) return; if (await applyStatus(user.value.trim(), act.value, reason.value.trim())) refresh(); } },
+      h('label', {}, 'Username', user), h('label', {}, 'Action', act), h('label', {}, 'Reason', reason), h('button', { class: 'cc-btn', type: 'submit', style: 'align-self:end', text: 'Apply' })));
+  const { data: restricted } = await sb.rpc('cc_list_member_status');
+  wrap.append(h('h2', { style: 'font-size:26px;margin:20px 0 8px', text: `Currently restricted (${(restricted || []).length})` }),
+    (restricted || []).length ? h('ul', { class: 'cc-list' }, restricted.map((x) => h('li', { class: 'cc-row', style: 'grid-template-columns:1fr auto' },
+      h('div', {}, h('h3', { text: x.display_name || x.username || x.user_id }), h('p', { class: 'cc-muted', style: 'margin:2px 0', text: `${x.banned ? 'Banned' : `Muted until ${fmtDateTime(x.muted_until)}`}${x.reason ? ' · ' + x.reason : ''}` })),
+      h('button', { class: 'cc-btn small ghost', type: 'button', onclick: async () => { const r = await sb.rpc('cc_set_member_status', { p_username: x.username, p_action: 'clear' }); r.error ? toast(errMsg(r.error), 'error') : refresh(); }, text: 'Clear' }))))
+      : h('div', { class: 'cc-empty', text: 'Nobody is muted or banned.' }));
+  return wrap;
 }
 
 main();
